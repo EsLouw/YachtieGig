@@ -1,0 +1,84 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type UserRole = "captain" | "crew";
+
+export type CrewPosition =
+  | "deckhand"
+  | "stew"
+  | "chef"
+  | "engineer"
+  | "bosun"
+  | "first_officer"
+  | "captain"
+  | "other";
+
+export interface Database {
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          updated_at: string;
+          full_name: string | null;
+          avatar_url: string | null;
+          phone: string | null;
+          role: UserRole;
+          position: CrewPosition | null;
+          daily_rate: number | null;
+          bio: string | null;
+          skills: string[];
+          availability_status: boolean;
+          yacht_name: string | null;
+          yacht_size: number | null;
+          company_name: string | null;
+        };
+        Insert: {
+          id: string;
+          updated_at?: string;
+          full_name?: string | null;
+          avatar_url?: string | null;
+          phone?: string | null;
+          role: UserRole;
+          position?: CrewPosition | null;
+          daily_rate?: number | null;
+          bio?: string | null;
+          skills?: string[];
+          availability_status?: boolean;
+          yacht_name?: string | null;
+          yacht_size?: number | null;
+          company_name?: string | null;
+        };
+        Update: {
+          id?: string;
+          updated_at?: string;
+          full_name?: string | null;
+          avatar_url?: string | null;
+          phone?: string | null;
+          role?: UserRole;
+          position?: CrewPosition | null;
+          daily_rate?: number | null;
+          bio?: string | null;
+          skills?: string[];
+          availability_status?: boolean;
+          yacht_name?: string | null;
+          yacht_size?: number | null;
+          company_name?: string | null;
+        };
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: {
+      user_role: UserRole;
+      crew_position: CrewPosition;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+}

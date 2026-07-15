@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
+const publicNavLinks = [
+  { label: "Find Work", href: "/gigs" },
   { label: "Find Crew", href: "/crew" },
 ];
 
@@ -9,7 +11,16 @@ interface NavbarProps {
   className?: string;
 }
 
-export function Navbar({ className }: NavbarProps) {
+export async function Navbar({ className }: NavbarProps) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const navLinks = user
+    ? [...publicNavLinks, { label: "Dashboard", href: "/dashboard" }]
+    : publicNavLinks;
+
   return (
     <header
       className={cn(
@@ -51,7 +62,12 @@ export function Navbar({ className }: NavbarProps) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-200 transition hover:text-white"
+              className={cn(
+                "text-sm font-medium transition",
+                link.label === "Dashboard"
+                  ? "text-gold-400 hover:text-gold-300"
+                  : "text-slate-200 hover:text-white",
+              )}
             >
               {link.label}
             </Link>
@@ -59,18 +75,29 @@ export function Navbar({ className }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            href="/login"
-            className="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-200 transition hover:text-white sm:inline-flex"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/signup"
-            className="rounded-lg bg-gold-500 px-4 py-2 text-sm font-semibold text-navy-900 transition hover:bg-gold-400 sm:px-5 sm:py-2.5"
-          >
-            Sign Up
-          </Link>
+          {user ? (
+            <Link
+              href="/dashboard"
+              className="rounded-lg bg-gold-500 px-4 py-2 text-sm font-semibold text-navy-900 transition hover:bg-gold-400 md:hidden sm:px-5 sm:py-2.5"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-200 transition hover:text-white sm:inline-flex"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-lg bg-gold-500 px-4 py-2 text-sm font-semibold text-navy-900 transition hover:bg-gold-400 sm:px-5 sm:py-2.5"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </header>

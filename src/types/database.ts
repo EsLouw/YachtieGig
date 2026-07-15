@@ -18,6 +18,9 @@ export type CrewPosition =
   | "captain"
   | "other";
 
+export type GigStatus = "open" | "filled" | "completed";
+export type ApplicationStatus = "pending" | "accepted" | "declined";
+
 export interface Database {
   public: {
     Tables: {
@@ -69,6 +72,72 @@ export interface Database {
           yacht_name?: string | null;
           yacht_size?: number | null;
           company_name?: string | null;
+        };
+        Relationships: [];
+      };
+      gigs: {
+        Row: {
+          id: string;
+          captain_id: string;
+          title: string;
+          description: string;
+          position_required: CrewPosition;
+          day_rate: number;
+          start_date: string;
+          duration_days: number;
+          yacht_name: string;
+          status: GigStatus;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          captain_id: string;
+          title: string;
+          description: string;
+          position_required: CrewPosition;
+          day_rate: number;
+          start_date: string;
+          duration_days?: number;
+          yacht_name: string;
+          status?: GigStatus;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          captain_id?: string;
+          title?: string;
+          description?: string;
+          position_required?: CrewPosition;
+          day_rate?: number;
+          start_date?: string;
+          duration_days?: number;
+          yacht_name?: string;
+          status?: GigStatus;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      applications: {
+        Row: {
+          id: string;
+          gig_id: string;
+          crew_id: string;
+          status: ApplicationStatus;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          gig_id: string;
+          crew_id: string;
+          status?: ApplicationStatus;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          gig_id?: string;
+          crew_id?: string;
+          status?: ApplicationStatus;
+          created_at?: string;
         };
         Relationships: [];
       };

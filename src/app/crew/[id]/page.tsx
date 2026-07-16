@@ -48,8 +48,10 @@ export default async function CrewProfilePage({ params }: CrewProfilePageProps) 
     data: { user },
   } = await supabase.auth.getUser();
 
+  const isOwner = user?.id === profile.id;
   let isCaptainViewer = false;
-  if (user) {
+
+  if (user && !isOwner) {
     const { data: viewerProfile } = await supabase
       .from("profiles")
       .select("role")
@@ -66,32 +68,39 @@ export default async function CrewProfilePage({ params }: CrewProfilePageProps) 
     <>
       <Navbar />
       <main className="min-h-screen bg-slate-50 pt-20 sm:pt-24">
-        {/* Top banner */}
         <section className="border-b border-navy-800/20 bg-navy-900">
           <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href="/crew"
-                className="group inline-flex items-center gap-2 text-sm font-medium text-slate-300 transition hover:text-white"
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-4 w-4 transition group-hover:-translate-x-0.5"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12.5 15L7.5 10l5-5"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Back to Crew Directory
-              </Link>
-              {user && (
+              {isOwner ? (
                 <BackToDashboard className="border-white/10 bg-white/5 text-white hover:border-gold-400/40 hover:bg-white/10 hover:text-white" />
+              ) : (
+                <>
+                  {isCaptainViewer && (
+                    <Link
+                      href="/crew"
+                      className="group inline-flex items-center gap-2 text-sm font-medium text-slate-300 transition hover:text-white"
+                    >
+                      <svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        className="h-4 w-4 transition group-hover:-translate-x-0.5"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12.5 15L7.5 10l5-5"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      Back to Crew Directory
+                    </Link>
+                  )}
+                  {user && (
+                    <BackToDashboard className="border-white/10 bg-white/5 text-white hover:border-gold-400/40 hover:bg-white/10 hover:text-white" />
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -99,10 +108,14 @@ export default async function CrewProfilePage({ params }: CrewProfilePageProps) 
 
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:gap-10">
-            <CrewProfileHero profile={profile} isCaptainViewer={isCaptainViewer} />
+            <CrewProfileHero
+              profile={profile}
+              isOwner={isOwner}
+              isCaptainViewer={isCaptainViewer}
+              isLoggedIn={Boolean(user)}
+            />
 
             <div className="space-y-8">
-              {/* About */}
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <h2 className="text-lg font-semibold text-navy-900">About</h2>
                 <p className="mt-4 text-base leading-relaxed text-slate-600">
@@ -111,7 +124,6 @@ export default async function CrewProfilePage({ params }: CrewProfilePageProps) 
                 </p>
               </section>
 
-              {/* Vessel Experience */}
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <h2 className="text-lg font-semibold text-navy-900">
                   Vessel Experience
@@ -124,7 +136,6 @@ export default async function CrewProfilePage({ params }: CrewProfilePageProps) 
                 </div>
               </section>
 
-              {/* Skills & Certifications */}
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <h2 className="text-lg font-semibold text-navy-900">
                   Skills &amp; Certifications

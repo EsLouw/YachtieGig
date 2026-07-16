@@ -1,11 +1,30 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { NavbarBrand } from "@/components/layout/NavbarBrand";
+import { NavbarLinks, type NavbarLink } from "@/components/layout/NavbarLinks";
+import type { UserRole } from "@/types";
 
-const publicNavLinks = [
+const publicNavLinks: NavbarLink[] = [
   { label: "Find Work", href: "/gigs" },
   { label: "Find Crew", href: "/crew" },
 ];
+
+function getRoleNavLinks(role: UserRole, userId: string): NavbarLink[] {
+  if (role === "crew") {
+    return [
+      { label: "Find Work", href: "/gigs" },
+      { label: "Dashboard", href: "/dashboard" },
+      { label: "My Profile", href: `/crew/${userId}` },
+    ];
+  }
+
+  return [
+    { label: "Find Crew", href: "/crew" },
+    { label: "Post a Gig", href: "/gigs/new" },
+    { label: "Dashboard", href: "/dashboard" },
+  ];
+}
 
 interface NavbarProps {
   className?: string;
@@ -17,9 +36,21 @@ export async function Navbar({ className }: NavbarProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const navLinks = user
-    ? [...publicNavLinks, { label: "Dashboard", href: "/dashboard" }]
-    : publicNavLinks;
+  let navLinks = publicNavLinks;
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (profile?.role === "crew" || profile?.role === "captain") {
+      navLinks = getRoleNavLinks(profile.role, user.id);
+    }
+  }
+
+  const homeHref = user ? "/dashboard" : "/";
 
   return (
     <header
@@ -28,65 +59,17 @@ export async function Navbar({ className }: NavbarProps) {
         className,
       )}
     >
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-500/10 ring-1 ring-gold-400/30 transition group-hover:bg-gold-500/20">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-5 w-5 text-gold-400"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 18h16M6 14l6-8 6 8"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M12 6v12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span className="text-lg font-semibold tracking-tight text-white">
-            Yachtie<span className="text-gold-400">Gig</span>
-          </span>
-        </Link>
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
+        <NavbarBrand homeHref={homeHref} />
 
-        <div className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "text-sm font-medium transition",
-                link.label === "Dashboard"
-                  ? "text-gold-400 hover:text-gold-300"
-                  : "text-slate-200 hover:text-white",
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        <NavbarLinks links={navLinks} />
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {user ? (
-            <Link
-              href="/dashboard"
-              className="rounded-lg bg-gold-500 px-4 py-2 text-sm font-semibold text-navy-900 transition hover:bg-gold-400 md:hidden sm:px-5 sm:py-2.5"
-            >
-              Dashboard
-            </Link>
-          ) : (
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {!user && (
             <>
               <Link
                 href="/login"
-                className="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-200 transition hover:text-white sm:inline-flex"
+                className="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-200 transition hover:text-gold-400 sm:inline-flex"
               >
                 Log in
               </Link>

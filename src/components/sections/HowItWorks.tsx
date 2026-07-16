@@ -78,8 +78,22 @@ function StepCard({
         {step}
       </div>
       <div>
-        <h4 className="font-semibold text-navy-900">{title}</h4>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500">{description}</p>
+        <h4
+          className={cn(
+            "font-semibold",
+            accent === "navy" ? "text-navy-900" : "text-white",
+          )}
+        >
+          {title}
+        </h4>
+        <p
+          className={cn(
+            "mt-1 text-sm leading-relaxed",
+            accent === "navy" ? "text-slate-500" : "text-slate-300",
+          )}
+        >
+          {description}
+        </p>
       </div>
     </div>
   );

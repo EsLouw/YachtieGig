@@ -9,7 +9,9 @@ import {
 
 interface CrewProfileHeroProps {
   profile: CrewProfile;
+  isOwner: boolean;
   isCaptainViewer: boolean;
+  isLoggedIn: boolean;
 }
 
 function AvailabilityIndicator({ available }: { available: boolean }) {
@@ -38,13 +40,17 @@ function AvailabilityIndicator({ available }: { available: boolean }) {
   );
 }
 
-export function CrewProfileHero({ profile, isCaptainViewer }: CrewProfileHeroProps) {
+export function CrewProfileHero({
+  profile,
+  isOwner,
+  isCaptainViewer,
+  isLoggedIn,
+}: CrewProfileHeroProps) {
   const hasCv = Boolean(profile.cv_url);
 
   return (
     <aside className="lg:sticky lg:top-28 lg:self-start">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {/* Avatar banner */}
         <div className="relative bg-navy-900 px-6 pb-16 pt-8">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(212,175,55,0.12)_0%,_transparent_60%)]" />
           <div className="relative mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl bg-white ring-4 ring-white/20">
@@ -86,7 +92,7 @@ export function CrewProfileHero({ profile, isCaptainViewer }: CrewProfileHeroPro
           </div>
 
           <div className="mt-4 space-y-3">
-            {hasCv ? (
+            {hasCv && !isOwner && (
               <a
                 href={profile.cv_url!}
                 target="_blank"
@@ -104,27 +110,45 @@ export function CrewProfileHero({ profile, isCaptainViewer }: CrewProfileHeroPro
                 </svg>
                 Download CV
               </a>
-            ) : (
+            )}
+
+            {!hasCv && !isOwner && (
               <span className="flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-dashed border-slate-200 px-4 py-3 text-sm font-medium text-slate-400">
                 CV not uploaded
               </span>
             )}
 
-            {isCaptainViewer ? (
+            {isOwner ? (
+              <Link
+                href="/onboarding"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 py-3 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-gold-400 hover:shadow-md"
+              >
+                <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
+                  <path
+                    d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Edit CV &amp; Profile
+              </Link>
+            ) : isCaptainViewer ? (
               <Link
                 href="/gigs/new"
                 className="flex w-full items-center justify-center rounded-xl bg-gold-500 px-4 py-3 text-sm font-semibold text-navy-900 transition hover:bg-gold-400"
               >
                 Hire for Gig
               </Link>
-            ) : (
+            ) : !isLoggedIn ? (
               <Link
                 href="/login"
                 className="flex w-full items-center justify-center rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-navy-800"
               >
                 Log in to Hire
               </Link>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

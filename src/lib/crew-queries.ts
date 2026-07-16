@@ -27,3 +27,20 @@ export async function fetchCrewProfiles(filters: CrewFilters): Promise<CrewProfi
 
   return data ?? [];
 }
+
+export async function fetchCrewProfileById(id: string): Promise<CrewProfile | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", id)
+    .eq("role", "crew")
+    .single();
+
+  if (error || !data) {
+    return null;
+  }
+
+  return data;
+}

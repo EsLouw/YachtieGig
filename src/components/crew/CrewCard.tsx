@@ -97,9 +97,18 @@ export function CrewCard({ profile }: CrewCardProps) {
       <div className="mt-auto border-t border-slate-100 p-4">
         <Link
           href={`/crew/${profile.id}`}
-          className="flex w-full items-center justify-center rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white transition group-hover:bg-navy-800"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-navy-800 group-hover:shadow-md"
         >
-          View Profile / Hire
+          View Profile
+          <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
+            <path
+              d="M7.5 5l5 5-5 5"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </Link>
       </div>
     </article>

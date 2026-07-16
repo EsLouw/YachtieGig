@@ -40,6 +40,9 @@ export interface Database {
           yacht_name: string | null;
           yacht_size: number | null;
           company_name: string | null;
+          cv_url: string | null;
+          certifications: string[];
+          work_history: Json;
         };
         Insert: {
           id: string;
@@ -56,6 +59,9 @@ export interface Database {
           yacht_name?: string | null;
           yacht_size?: number | null;
           company_name?: string | null;
+          cv_url?: string | null;
+          certifications?: string[];
+          work_history?: Json;
         };
         Update: {
           id?: string;
@@ -72,6 +78,9 @@ export interface Database {
           yacht_name?: string | null;
           yacht_size?: number | null;
           company_name?: string | null;
+          cv_url?: string | null;
+          certifications?: string[];
+          work_history?: Json;
         };
         Relationships: [];
       };
